@@ -198,7 +198,7 @@ $(document).ready(function() {
 				<!-- <a style="text-decoration: none" class="btn btn-outline btn-block btn-primary btn-xs modalEditRegister" data-toggle="modal" data-target="#modalEditRegister" data-id="<?php echo $data['electricity_id']; ?>">
 					<i class="fa fa-edit"></i>&nbsp;&nbsp;Edit
 				</a> -->
-				<a style="text-decoration: none" href="merchant_edit.php?id=<?php echo $data['electricity_id']; ?>&kode=<?php echo $data['merchant_id'];?>">
+				<a style="text-decoration: none" href="merchant_edit.php?id=<?php echo $data['electricity_id']; ?>&kode=<?php echo $data['merchant_id'];?>&lapak=<?php echo $data['id_lapak_dipasang']; ?>&ampere=<?php echo $data['e_cost_id']; ?>&petugas=<?php echo $data['id_petugas']; ?>&sts=<?php echo $data['electricity_sts']; ?>">
 					<button class="btn btn-outline btn-primary btn-block btn-xs" style="margin-bottom: 5px;"><i class="fa fa-eye"></i>&nbsp;&nbsp;Lihat Detail</button>
 				</a>
 

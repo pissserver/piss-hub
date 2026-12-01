@@ -1,205 +1,496 @@
 <?php
-    // Mengambil data versi terbaru dari database
-
     $version_query = mysql_query("SELECT version, date FROM update_timbangan ORDER BY id DESC LIMIT 1");
     $version_data = mysql_fetch_array($version_query);
-    $latestDate = $version_data['date'];          // format YYYY-MM-DD
-    $today      = date("Y-m-d");
-    // Hitung selisih hari (2hari)
-    $diff = (strtotime($today) - strtotime($latestDate)) / (60 * 60 * 24);
-?>    
+    $version_data = $version_data ? $version_data : array();
+
+    $latestDate = isset($version_data['date']) ? $version_data['date'] : '';
+    $latestTimestamp = $latestDate !== '' ? strtotime($latestDate) : false;
+    $diff = $latestTimestamp !== false
+        ? (strtotime(date("Y-m-d")) - $latestTimestamp) / (60 * 60 * 24)
+        : null;
+    $hasRecentUpdate = !empty($version_data['version']) && $diff !== null && $diff <= 2;
+?>
 
 <style>
-    /* Style untuk tombol */
-    .btn-canvas {
-        /* padding: 10px 20px; */
-        /* margin-top: 40px; */
-        /* margin-bottom: 100px; */
-        /* margin-left: 40px; */
-        color: #fff;
-        border: none;
-        padding: 8px 10px;
-        margin-left: 8px;
-        border-radius: 20px;
-        font-size: 14px;
-        cursor: pointer;
+    .update-bell-button {
         position: relative;
-        background-color: #EC9841;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        padding: 0;
+        border: 0;
+        border-radius: 14px;
+        background: #EC9841;
+        color: #fff;
+        font-size: 16px;
+        transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
     }
 
-    .btn-canvas:hover {
-        background-color: #f0ad4e;
+    .update-bell-button:hover,
+    .update-bell-button:focus {
+        background: #f0ad4e;
+        color: #fff;
+        transform: translateY(-1px);
+        box-shadow: 0 5px 14px rgba(67, 45, 18, .2);
     }
 
-    .notification {
-        display: block;
+    .update-bell-button:focus,
+    .update-modal-close:focus {
+        outline: 3px solid rgba(233, 166, 74, .55);
+        outline-offset: 3px;
+    }
+
+    .update-notification {
         position: absolute;
-        top: -5px;
-        right: -10px;
-        background-color: red;
-        color: white;
-        border-radius: 50%;
-        padding: 2px 5px;
-        font-size: 8px;
+        top: -4px;
+        right: -5px;
+        padding: 3px 6px;
+        border: 2px solid #fff;
+        border-radius: 999px;
+        background: #c94d43;
+        color: #fff;
+        font-size: 9px;
+        font-weight: 700;
+        line-height: 1;
     }
 
-    .notification.hidden {
+    .update-notification.hidden {
         display: none;
     }
 
-    /* Style untuk offcanvas */
-    .offcanvas {
+    .update-modal-backdrop {
         position: fixed;
-        top: 50%; 
-        left: 50%; 
-        width: 50%;
-        height: 60%;
-        background-color: #f8f9fa;
-        transition: transform 0.3s ease, opacity 0.3s ease;
-        z-index: 1050;
-        padding: 20px;
-        border-radius: 5px;
-        border: 2px solid #428bca;
-        transform: translate(-50%, -50%) scale(0); 
-        opacity: 0; 
-        overflow-y: auto;
-    }
-
-    /* Header offcanvas */
-    .offcanvas-header {
+        z-index: 2000;
+        inset: 0;
         display: flex;
-        justify-content: space-between;
         align-items: center;
-        background-color: #428bca;
-        color: white;
-        padding: 10px 20px 10px 20px;
-        border-radius: 10px;
+        justify-content: center;
+        padding: 24px;
+        background: rgba(15, 23, 35, .58);
+        -webkit-backdrop-filter: blur(5px);
+        backdrop-filter: blur(5px);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity .22s ease, visibility .22s ease;
     }
 
-    /* Tombol tutup */
-    .close-btn {
-        background: none;
-        border: none;
-        font-size: 20px;
-        color: white;
-        cursor: pointer;
+    .update-modal-backdrop.is-open {
+        opacity: 1;
+        visibility: visible;
     }
 
-    .close-btn:hover {
-        color: #f8f9fa;
-    }
-
-    /* Isi offcanvas */
-    .offcanvas-body {
-        margin-top: 20px;
-    }
-
-    /* Tampilkan offcanvas */
-    .offcanvas.show {
-        transform: translate(-50%, -50%) scale(1); 
-        opacity: 1; 
-    }
-
-    /* Tampilan gambar ketika tidak ada update sistem */
-    .box-update {
-        display: flex; 
+    .update-modal-card {
+        display: flex;
         flex-direction: column;
-        align-items: center; 
-        justify-content: center; 
-        height: 100%; 
+        width: min(100%, 560px);
+        max-height: min(680px, calc(100vh - 48px));
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, .8);
+        border-radius: 22px;
+        background: #fff;
+        box-shadow: 0 24px 70px rgba(11, 20, 33, .28);
+        transform: translateY(12px) scale(.985);
+        transition: transform .22s ease;
+    }
+
+    .update-modal-backdrop.is-open .update-modal-card {
+        transform: translateY(0) scale(1);
+    }
+
+    .update-modal-header {
+        position: relative;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 26px 28px 22px;
+        overflow: hidden;
+        border-bottom: 0;
+        background:
+            radial-gradient(circle at 88% 0%, rgba(233, 166, 74, .24), transparent 34%),
+            linear-gradient(130deg, #17263a 0%, #243d59 100%);
+    }
+
+    .update-modal-header:before {
+        position: absolute;
+        top: -142px;
+        right: -72px;
+        width: 220px;
+        height: 220px;
+        border: 1px solid rgba(255, 255, 255, .13);
+        border-radius: 50%;
+        box-shadow: 0 0 0 22px rgba(255, 255, 255, .035), 0 0 0 46px rgba(255, 255, 255, .025);
+        content: "";
+        pointer-events: none;
+    }
+
+    .update-modal-heading {
+        display: flex;
+        position: relative;
+        z-index: 1;
+        align-items: center;
+        gap: 14px;
+        min-width: 0;
+    }
+
+    .update-modal-mark {
+        display: flex;
+        flex: 0 0 46px;
+        align-items: center;
+        justify-content: center;
+        width: 46px;
+        height: 46px;
+        border: 1px solid rgba(255, 255, 255, .15);
+        border-radius: 15px;
+        background: rgba(255, 255, 255, .09);
+        color: #f2b85f;
+        font-size: 19px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
+    }
+
+    .update-modal-eyebrow {
+        margin: 0 0 4px;
+        color: #f2b85f;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .13em;
+        text-transform: uppercase;
+    }
+
+    .update-modal-title {
+        margin: 0;
+        color: #fff;
+        font-size: 21px;
+        font-weight: 700;
+        line-height: 1.25;
+    }
+
+    .update-modal-close {
+        display: inline-flex;
+        position: relative;
+        z-index: 1;
+        flex: 0 0 38px;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        padding: 0;
+        border: 1px solid rgba(255, 255, 255, .2);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, .08);
+        color: rgba(255, 255, 255, .8);
+        font-size: 15px;
+        transition: background .2s ease, color .2s ease;
+    }
+
+    .update-modal-close:hover {
+        background: rgba(255, 255, 255, .18);
+        color: #fff;
+    }
+
+    .update-modal-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 24px 28px;
+        color: #344054;
+    }
+
+    .update-modal-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        margin-bottom: 18px;
+        padding: 7px 11px;
+        border-radius: 999px;
+        background: #f3f6f8;
+        color: #526174;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: .04em;
+    }
+
+    .update-modal-status.is-new {
+        background: #fff4e3;
+        color: #9a5d13;
+    }
+
+    .update-modal-status i {
+        color: #4c9871;
+    }
+
+    .update-modal-status.is-new i {
+        color: #d78c2f;
+    }
+
+    .update-release-list {
+        display: grid;
+        gap: 11px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .update-release-list li {
+        position: relative;
+        padding: 15px 17px 15px 42px;
+        border: 1px solid #edf0f3;
+        border-left: 3px solid #e9a64a;
+        border-radius: 13px;
+        background: #fbfcfd;
+        color: #344054;
+        font-size: 14px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+        transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+    }
+
+    .update-release-list li:hover {
+        border-color: #e3c18f;
+        box-shadow: 0 8px 18px rgba(31, 44, 61, .07);
+        transform: translateY(-1px);
+    }
+
+    .update-release-list li:before {
+        position: absolute;
+        top: 17px;
+        left: 17px;
+        color: #c88836;
+        font-family: FontAwesome;
+        content: "\f00c";
+        font-size: 13px;
+    }
+
+    .update-empty-state {
+        padding: 20px 14px 24px;
         text-align: center;
     }
 
+    .update-empty-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 62px;
+        height: 62px;
+        margin: 0 auto 16px;
+        border: 1px solid #dceee4;
+        border-radius: 20px;
+        background: #eff8f2;
+        color: #43835d;
+        font-size: 24px;
+    }
+
+    .update-empty-title {
+        margin: 0 0 8px;
+        color: #202b3c;
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .update-empty-copy {
+        max-width: 350px;
+        margin: 0 auto;
+        color: #667085;
+        font-size: 13px;
+        line-height: 1.65;
+    }
+
+    .update-modal-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 15px 28px;
+        border-top: 1px solid #edf0f3;
+        background: #fbfcfd;
+        color: #667085;
+        font-size: 12px;
+    }
+
+    .update-version {
+        color: #344054;
+        font-weight: 700;
+    }
+
+    @media (max-width: 600px) {
+        .update-modal-backdrop {
+            align-items: flex-end;
+            padding: 12px;
+        }
+
+        .update-modal-card {
+            width: 100%;
+            max-height: calc(100vh - 24px);
+            border-radius: 20px;
+        }
+
+        .update-modal-header {
+            padding: 21px 20px 18px;
+        }
+
+        .update-modal-body {
+            padding: 20px;
+        }
+
+        .update-modal-footer {
+            padding: 14px 20px;
+        }
+
+        .update-modal-title {
+            font-size: 19px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .update-bell-button,
+        .update-modal-backdrop,
+        .update-modal-card,
+        .update-release-list li {
+            transition: none;
+        }
+    }
 </style>
 
-<!-- Tombol untuk memunculkan offcanvas -->
-<button class="btn btn-canvas btn-primary" onclick="toggleOffcanvas()">
-    <i class="fa fa-bell"></i>
-    <?php 
-        if (!empty($version_data['version']) && $diff <= 2) { ?>
-            <div class="notification">
-                New
-            </div>
-        <?php }
-    ?>
+<button type="button" class="btn update-bell-button" id="updateBellButton"
+        onclick="toggleUpdateModal()" aria-label="Buka pembaruan sistem"
+        aria-controls="updateModal" aria-expanded="false">
+    <i class="fa fa-bell" aria-hidden="true"></i>
+    <?php if ($hasRecentUpdate) { ?>
+        <span class="update-notification" id="updateNotification" aria-label="Pembaruan baru">New</span>
+    <?php } ?>
 </button>
 
-<!-- Offcanvas -->
-<div id="offcanvasTop" class="offcanvas">
-    <div class="offcanvas-header">
-        <h5 id="offcanvas-title"></h5>
-        <button class="close-btn" onclick="toggleOffcanvas()"><i class="fa fa-close"></i></button>
-    </div>
-    <div class="offcanvas-body">
-        <?php 
-        if (!empty($version_data['version']) && $diff <= 2) { ?>
-            <!-- Jika ada pembaruan sistem -->
-            <table>
-                <?php
-                    // Menampilkan daftar pembaruan sistem terbaru
-                    $updates_query = mysql_query("SELECT description FROM update_desc_timbangan WHERE update_timbangan_id = (SELECT id FROM update_timbangan ORDER BY id DESC LIMIT 1)");
-                    while ($update = mysql_fetch_array($updates_query)) {
-                        echo "
-                            <tr>
-                                <td style='font-size:28px; padding-right: 20px;'> • </td>
-                                <td>" . $update['description'] . "</td>
-                            </tr>
-                        ";
-                    }
-                ?>
-            </table>
-        <?php } else { ?>
-            <!-- Jika tidak ada pembaruan sistem -->
-            <div class="box-update">
-                <img src="img/update.png" alt="Update Illustration" width="210px">
-                <h3 class="text-primary text-uppercase"><b>Tidak ada pembaruan sistem</b></h3>
+<div class="update-modal-backdrop" id="updateModal" role="dialog" aria-modal="true"
+     aria-labelledby="updateModalTitle" aria-hidden="true" onclick="handleUpdateBackdrop(event)">
+    <section class="update-modal-card" role="document">
+        <header class="update-modal-header">
+            <div class="update-modal-heading">
+                <span class="update-modal-mark" aria-hidden="true"><i class="fa fa-bell-o"></i></span>
+                <div>
+                    <p class="update-modal-eyebrow">Piss Hub &bull; Release notes</p>
+                    <h2 class="update-modal-title" id="updateModalTitle">Pembaruan sistem</h2>
+                </div>
             </div>
-        <?php } ?>
-    </div>
-    <div class="offcanvas-footer" style="margin-top: 30px; text-align: center;">
-        <p class="text-primary text-uppercase text-center">
-            <b>
-                Version
+            <button type="button" class="update-modal-close" id="updateModalClose"
+                    onclick="toggleUpdateModal(false)" aria-label="Tutup pembaruan">
+                <i class="fa fa-times" aria-hidden="true"></i>
+            </button>
+        </header>
+
+        <div class="update-modal-body">
+            <?php if ($hasRecentUpdate) { ?>
+                <div class="update-modal-status is-new">
+                    <i class="fa fa-bolt" aria-hidden="true"></i>
+                    PEMBARUAN TERBARU
+                </div>
                 <?php
-                    echo $version_data['version'];
+                    $updates_query = mysql_query("SELECT description FROM update_desc_timbangan WHERE update_timbangan_id = (SELECT id FROM update_timbangan ORDER BY id DESC LIMIT 1)");
+                    $hasDescriptions = false;
                 ?>
-            </b>
-        </p>
-    </div>
+                <ul class="update-release-list">
+                    <?php while ($update = mysql_fetch_array($updates_query)) {
+                        if (!isset($update['description']) || trim($update['description']) === '') {
+                            continue;
+                        }
+                        $hasDescriptions = true;
+                    ?>
+                        <li><?php echo htmlspecialchars($update['description'], ENT_QUOTES, 'UTF-8'); ?></li>
+                    <?php } ?>
+                </ul>
+                <?php if (!$hasDescriptions) { ?>
+                    <div class="update-empty-state">
+                        <span class="update-empty-icon" aria-hidden="true"><i class="fa fa-info"></i></span>
+                        <h3 class="update-empty-title">Catatan segera hadir</h3>
+                        <p class="update-empty-copy">Versi terbaru sudah tersedia. Detail pembaruannya akan ditampilkan di sini.</p>
+                    </div>
+                <?php } ?>
+            <?php } else { ?>
+                <div class="update-modal-status">
+                    <i class="fa <?php echo !empty($version_data['version']) ? 'fa-check-circle' : 'fa-info-circle'; ?>" aria-hidden="true"></i>
+                    <?php echo !empty($version_data['version']) ? 'SISTEM TERKINI' : 'INFO BELUM TERSEDIA'; ?>
+                </div>
+                <div class="update-empty-state">
+                    <span class="update-empty-icon" aria-hidden="true">
+                        <i class="fa <?php echo !empty($version_data['version']) ? 'fa-check' : 'fa-info'; ?>"></i>
+                    </span>
+                    <h3 class="update-empty-title">
+                        <?php echo !empty($version_data['version']) ? 'Kamu sudah up to date' : 'Belum ada pembaruan'; ?>
+                    </h3>
+                    <p class="update-empty-copy">
+                        <?php echo !empty($version_data['version'])
+                            ? 'Belum ada pembaruan baru untuk saat ini. Informasi versi berikutnya akan muncul di sini.'
+                            : 'Informasi pembaruan sistem akan muncul di sini saat tersedia.'; ?>
+                    </p>
+                </div>
+            <?php } ?>
+        </div>
+
+        <footer class="update-modal-footer">
+            <span>Versi sistem</span>
+            <span class="update-version">
+                <?php echo !empty($version_data['version']) ? 'v' . htmlspecialchars($version_data['version'], ENT_QUOTES, 'UTF-8') : 'Belum tersedia'; ?>
+                <?php if ($latestTimestamp !== false) { ?>
+                    &nbsp;&middot;&nbsp;<?php echo date('d/m/Y', $latestTimestamp); ?>
+                <?php } ?>
+            </span>
+        </footer>
+    </section>
 </div>
 
 <script>
-    function getFormattedDate() {
-        const now = new Date();
-        const option = {day: 'numeric', month: 'long', year: 'numeric'};
-        return now.toLocaleDateString('id-ID', option);
-    }
+    (function () {
+        var modal = document.getElementById('updateModal');
+        var bellButton = document.getElementById('updateBellButton');
+        var closeButton = document.getElementById('updateModalClose');
+        var notification = document.getElementById('updateNotification');
+        var previousBodyOverflow = '';
 
-    document.getElementById('offcanvas-title').innerHTML = `<b><i class="fa fa-info-circle" style="font-size:20px"></i>&nbsp;&nbsp;Pembaruan Sistem (${getFormattedDate()})</b>`;
+        window.toggleUpdateModal = function (forceOpen) {
+            var shouldOpen = typeof forceOpen === 'boolean'
+                ? forceOpen
+                : !modal.classList.contains('is-open');
 
+            modal.classList.toggle('is-open', shouldOpen);
+            modal.setAttribute('aria-hidden', shouldOpen ? 'false' : 'true');
+            bellButton.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
 
-    function toggleOffcanvas() {
-        const offcanvas = document.getElementById('offcanvasTop');
-        const notification = document.querySelector('.notification');
-        
-        if (offcanvas.classList.contains('show')) {
-            offcanvas.classList.remove('show');
-        } else {
-            offcanvas.classList.add('show'); 
-        }
+            if (shouldOpen) {
+                previousBodyOverflow = document.body.style.overflow;
+                document.body.style.overflow = 'hidden';
+                closeButton.focus();
+                if (notification) {
+                    notification.classList.add('hidden');
+                    localStorage.setItem('notificationHidden', 'true');
+                }
+            } else {
+                document.body.style.overflow = previousBodyOverflow;
+                bellButton.focus();
+            }
+        };
 
-        if (notification) {
-            notification.style.display = 'none';
-            localStorage.setItem('notificationHidden', 'true');
-        }
-    }
+        window.handleUpdateBackdrop = function (event) {
+            if (event.target === modal) {
+                window.toggleUpdateModal(false);
+            }
+        };
 
-    document.addEventListener('DOMContentLoaded', function() {
-        const notificationHidden = localStorage.getItem('notificationHidden');
-        const notification = document.querySelector('.notification');
-        
-        if (notificationHidden === 'true' && notification) {
+        document.addEventListener('keydown', function (event) {
+            if (!modal.classList.contains('is-open')) {
+                return;
+            }
+
+            if (event.key === 'Escape') {
+                window.toggleUpdateModal(false);
+            } else if (event.key === 'Tab') {
+                event.preventDefault();
+                closeButton.focus();
+            }
+        });
+
+        if (notification && localStorage.getItem('notificationHidden') === 'true') {
             notification.classList.add('hidden');
         }
-    });
+    }());
 </script>
