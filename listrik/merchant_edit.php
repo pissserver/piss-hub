@@ -51,7 +51,7 @@
 				<?php
 					$id 	= executeScalar("select electricity_id from electricity where electricity_id = '".$_GET['id']."'");
 					$mid 	= executeScalar("select merchant_id from electricity where merchant_id = '".$_GET['kode']."'");
-					$e_sts	= executeScalar("select electricity_sts from electricity where merchant_id = '".$mid."'");
+					$e_sts	= executeScalar("select electricity_sts from electricity where merchant_id = '".$mid."' and id_lapak_dipasang = '".$_GET['lapak']."'");
 					$eid 	= executeScalar("select e_cost_id from electricity where electricity_id = '".$_GET['id']."'");
 					$price 	= executeScalar("select e_cost_price from e_cost where e_cost_id = '".$eid."'");
 					$ampere = executeScalar("select e_cost_ampere from e_cost where e_cost_id = '".$eid."'");
