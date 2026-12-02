@@ -18,10 +18,7 @@ function spvCheckTable()
             'db' => 'a.weighing_id',
             'dt' => 0,
             'field' => 'weighing_id',
-            'as' => 'weighing_id',
-            'formatter' => function($d, $row) {
-                return intval($row['rowNumber']);
-            }
+            'as' => 'weighing_id'
         ),
         array(
             'db' => 'a.weighing_id',
