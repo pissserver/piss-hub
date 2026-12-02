@@ -36,8 +36,7 @@ $sql = "
     FROM weighing w
     JOIN merchant m ON m.merchant_id = w.merchant_id
     LEFT JOIN weighing_mitra wm ON wm.weighing_id = w.weighing_id
-    WHERE m.merchant_status = 'Aktif'
-        AND (w.date_check BETWEEN '" . $date1Esc . " 00:00:00' AND '" . $date2Esc . " 23:59:59')
+    WHERE (w.date_check BETWEEN '" . $date1Esc . " 00:00:00' AND '" . $date2Esc . " 23:59:59')
         AND (w.date_pay > '" . $date2Esc . "' OR w.date_pay IS NULL)
         AND w.weighing_sts != 'Batal'
         AND COALESCE(w.weighing_sts2, '') NOT IN ('Dipecah', 'Digabung')
