@@ -91,7 +91,6 @@
 								join merchant m on m.merchant_id = w.merchant_id
 								left join weighing_mitra wm on wm.weighing_id = w.weighing_id
 						where 	w.merchant_id = m.merchant_id 
-								AND m.merchant_status = 'Aktif' 
 								and (w.date_check between '".$date1Esc." 00:00:00' and '".$date2Esc." 23:59:59') and
 								(w.date_pay > '".$date2Esc."' || w.date_pay is NULL) and
 								w.weighing_sts != 'Batal' and
@@ -118,7 +117,6 @@
 								join merchant m on m.merchant_id = w.merchant_id
 								left join weighing_mitra wm on wm.weighing_id = w.weighing_id
 						where 	w.merchant_id = m.merchant_id
-								AND m.merchant_status = 'Aktif' 
 								and m.merchant_type = '".$commodityEsc."' and
 								(w.date_check between '".$date1Esc." 00:00:00' and '".$date2Esc." 23:59:59') and
 								(w.date_pay > '".$date2Esc."' || w.date_pay is NULL) and
@@ -170,7 +168,6 @@
 												merchant m 
 										where 	w.merchant_id = m.merchant_id and 
 												(w.date_check between '".$date1Esc." 00:00:00' and '".$date2Esc." 23:59:59') and
-												m.merchant_status = 'Aktif' and
 												(w.date_pay > '".$date2Esc."' || w.date_pay is NULL) and
 												w.weighing_sts != 'Batal' and
 												COALESCE(w.weighing_sts2, '') NOT IN ('Dipecah', 'Digabung') and
@@ -181,7 +178,6 @@
 										join merchant m on m.merchant_id = w.merchant_id
 										left join weighing_mitra wm on wm.weighing_id = w.weighing_id
 										where 	(w.date_check between '".$date1Esc." 00:00:00' and '".$date2Esc." 23:59:59') and
-												m.merchant_status = 'Aktif' and
 												(w.date_pay > '".$date2Esc."' || w.date_pay is NULL) and
 												w.weighing_sts != 'Batal' and
 												COALESCE(w.weighing_sts2, '') NOT IN ('Dipecah', 'Digabung') and
@@ -192,7 +188,6 @@
 												merchant m 
 										where 	w.merchant_id = m.merchant_id and 
 												(w.date_check between '".$date1Esc." 00:00:00' and '".$date2Esc." 23:59:59') and
-												m.merchant_status = 'Aktif' and
 												(w.date_pay > '".$date2Esc."' || w.date_pay is NULL) and
 												w.weighing_sts != 'Batal' and
 												COALESCE(w.weighing_sts2, '') NOT IN ('Dipecah', 'Digabung') and
@@ -203,7 +198,6 @@
 										from 	weighing w, 
 												merchant m 
 										where 	w.merchant_id = m.merchant_id and 
-												m.merchant_status = 'Aktif' and
 												m.merchant_type = '".$commodityEsc."' and
 												(w.date_check between '".$date1Esc." 00:00:00' and '".$date2Esc." 23:59:59') and
 												(w.date_pay > '".$date2Esc."' || w.date_pay is NULL) and
@@ -215,8 +209,7 @@
 										from 	weighing w
 										join merchant m on m.merchant_id = w.merchant_id
 										left join weighing_mitra wm on wm.weighing_id = w.weighing_id
-										where 	m.merchant_status = 'Aktif' and
-												m.merchant_type = '".$commodityEsc."' and
+										where 	m.merchant_type = '".$commodityEsc."' and
 												(w.date_check between '".$date1Esc." 00:00:00' and '".$date2Esc." 23:59:59') and
 												(w.date_pay > '".$date2Esc."' || w.date_pay is NULL) and
 												w.weighing_sts != 'Batal' and
@@ -227,7 +220,6 @@
 										from 	weighing w, 
 												merchant m 
 										where 	w.merchant_id = m.merchant_id and 
-												m.merchant_status = 'Aktif' and
 												m.merchant_type = '".$commodityEsc."' and
 												(w.date_check between '".$date1Esc." 00:00:00' and '".$date2Esc." 23:59:59') and
 												(w.date_pay > '".$date2Esc."' || w.date_pay is NULL) and
