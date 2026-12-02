@@ -10,6 +10,7 @@
             'pass' => getenv('DB_PASSWORD') ?: (getenv('DB_PASS') ?: ''),
             'db'   => getenv('DB_DATABASE') ?: (getenv('DB_NAME') ?: 'db_piss'),
             'host' => getenv('DB_HOST') ?: 'localhost'
+            
 			// 'user' => 'edo',
             // 'pass' => 'edocakep@007',
             // 'db'   => 'pios2',
