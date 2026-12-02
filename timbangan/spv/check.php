@@ -51,11 +51,32 @@
                         <div class="panel-body">
 							<div class="row" style="overflow-x: auto;">
 								<div class="col-md-12">
-									<div id="Area1">
-										<div class="alert alert-info" onclick="clearNotif()">
-											<center><h3><i class="fa fa-spinner fa-spin"></i> Loading...</h3></center>
-										</div>
-									</div>
+										<table id="weighingView" class="table table-striped table-bordered table-hover" width="100%" style="font-size:12px;">
+											<thead>
+												<tr>
+													<th rowspan="2" style="text-align:center;">NO</th>
+													<th rowspan="2" style="text-align:center;">NO NOTA</th>
+													<th rowspan="2" style="text-align:center;">NOPOL</th>
+													<th rowspan="2" style="text-align:left;">PEDAGANG</th>
+													<th rowspan="2" style="text-align:center;">MASUK</th>
+													<th rowspan="2" style="text-align:center;">KELUAR</th>
+													<th rowspan="2" style="text-align:center;">NON KOMODITI</th>
+													<th rowspan="2" style="text-align:center;">RAFAKSI</th>
+													<th rowspan="2" style="text-align:center;">NETTO</th>
+													<th rowspan="2" style="text-align:center;">STATUS</th>
+													<th rowspan="2" style="text-align:center;">STATUS MITRA</th>
+													<th rowspan="2" style="text-align:center;">JAM &amp; TGL MASUK</th>
+													<th colspan="3" style="text-align:center;">STATUS PRINT</th>
+													<th rowspan="2" style="text-align:center;">AKSI</th>
+												</tr>
+												<tr>
+													<th style="text-align:center;">TIMBANG</th>
+													<th style="text-align:center;">CEK</th>
+													<th style="text-align:center;">TAGIHAN</th>
+												</tr>
+											</thead>
+											<tbody></tbody>
+										</table>
 								</div>
 							</div>
                         </div>
@@ -85,10 +106,21 @@
 	</div>
 	<script>
 		$(document).ready(function(){
-			// Auto Refresh Page
-			$("#notifArea").html(alertLoadProcess);
-			$('#Area1').load("check_table.php",function(){clearNotif();});
-			setTimeout('$("html").removeClass("js")',100); 
+			$('#weighingView').DataTable({
+				processing: true,
+				serverSide: true,
+				ajax: 'improve_check.php',
+				pageLength: 25,
+				lengthMenu: [[25, 50, 100], [25, 50, 100]],
+				order: [[0, 'desc']],
+				autoWidth: false,
+				deferRender: true,
+				stateSave: true,
+				columnDefs: [
+					{ targets: [0,1,2,4,5,6,7,8,9,10,11,12,13,14,15], className: 'text-center' }
+				]
+			});
+			setTimeout('$("html").removeClass("js")',100);
 			
 			//Modal Password
 			$('#modalPassword').on('shown.bs.modal', function (e) {
@@ -106,6 +138,8 @@
     <script src="../js/plugins/metisMenu/metisMenu.min.js"></script>
     <!-- Custom Theme JavaScript -->
     <script src="../js/sb-admin-2.js"></script>
+	<script src="../dataTables/jquery.dataTables.js"></script>
+	<script src="../dataTables/dataTables.bootstrap.js"></script>
 	<!-- Sweet Alert -->
 	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.5/dist/sweetalert2.all.min.js"></script>
 	<?php
