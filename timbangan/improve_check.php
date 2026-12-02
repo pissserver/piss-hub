@@ -6,10 +6,10 @@
         $date_plus      = strtotime('-15 day', strtotime($date_now));
         $week           = date('Y-m-j' , $date_plus);
         $sql_details    = array(
-            'user' => 'root',
-            'pass' => '',
-            'db'   => 'db_piss',
-            'host' => 'localhost'
+            'user' => getenv('DB_USERNAME') ?: (getenv('DB_USER') ?: 'root'),
+            'pass' => getenv('DB_PASSWORD') ?: (getenv('DB_PASS') ?: ''),
+            'db'   => getenv('DB_DATABASE') ?: (getenv('DB_NAME') ?: 'db_piss'),
+            'host' => getenv('DB_HOST') ?: 'localhost'
 			// 'user' => 'edo',
             // 'pass' => 'edocakep@007',
             // 'db'   => 'pios2',
