@@ -623,7 +623,104 @@ $hubTabWidth = 100 / $hubTabCount;
 	}
 
 	.navbar-default.sidebar .profile-card-sidebar {
+		isolation: isolate;
+		overflow: hidden !important;
 		background: linear-gradient(135deg, rgba(27, 43, 64, .98), rgba(22, 25, 45, .98)) !important;
+	}
+
+	.navbar-default.sidebar .profile-card-sidebar .hub-profile-orb {
+		position: absolute;
+		z-index: 0;
+		border-radius: 50%;
+		filter: blur(7px);
+		opacity: .72;
+		pointer-events: none;
+		will-change: transform;
+	}
+
+	.navbar-default.sidebar .profile-card-sidebar .hub-profile-orb-cyan {
+		top: 2px;
+		left: 10%;
+		width: 34px;
+		height: 34px;
+		background: radial-gradient(circle, rgba(34, 211, 238, .9) 0%, rgba(34, 211, 238, .48) 45%, transparent 76%);
+		animation: hub-profile-orb-bounce 4.8s ease-in-out infinite alternate;
+	}
+
+	.navbar-default.sidebar .profile-card-sidebar .hub-profile-orb-violet {
+		top: 24px;
+		left: 58%;
+		width: 30px;
+		height: 30px;
+		background: radial-gradient(circle, rgba(192, 132, 252, .9) 0%, rgba(168, 85, 247, .48) 46%, transparent 76%);
+		animation: hub-profile-orb-bounce-reverse 5.4s ease-in-out infinite alternate;
+	}
+
+	.navbar-default.sidebar .profile-card-sidebar > :not(.hub-profile-orb):not(.hub-profile-verified) {
+		position: relative;
+		z-index: 1;
+	}
+
+	.navbar-default.sidebar .profile-card-sidebar::after,
+	.navbar-default.sidebar .profile-card-sidebar .text-profile b::after,
+	.navbar-default.sidebar .profile-card-sidebar .profile-info b::after {
+		display: none !important;
+		content: none !important;
+	}
+
+	.navbar-default.sidebar .profile-card-sidebar .hub-profile-verified {
+		position: absolute !important;
+		z-index: 3 !important;
+		top: 50% !important;
+		right: 18px !important;
+		display: flex !important;
+		width: 28px !important;
+		height: 28px !important;
+		align-items: center !important;
+		justify-content: center !important;
+		transform: translateY(-50%) !important;
+		pointer-events: none;
+	}
+
+	.navbar-default.sidebar .profile-card-sidebar .hub-profile-verified .fa-certificate {
+		position: absolute;
+		color: #22d3ee;
+		font-size: 28px;
+		line-height: 1;
+		text-shadow: 0 2px 8px rgba(37, 99, 235, .42);
+	}
+
+	.navbar-default.sidebar .profile-card-sidebar .hub-profile-verified .fa-check {
+		position: relative;
+		z-index: 1;
+		color: #fff;
+		font-size: 11px;
+		line-height: 1;
+		transform: translateY(-.5px);
+	}
+
+	@keyframes hub-profile-orb-bounce {
+		from {
+			transform: translate3d(-4px, -2px, 0) scale(.82);
+		}
+		to {
+			transform: translate3d(42px, 8px, 0) scale(1.08);
+		}
+	}
+
+	@keyframes hub-profile-orb-bounce-reverse {
+		from {
+			transform: translate3d(16px, 4px, 0) scale(1.02);
+		}
+		to {
+			transform: translate3d(-40px, -10px, 0) scale(.78);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.navbar-default.sidebar .profile-card-sidebar .hub-profile-orb {
+			animation: none;
+		}
 	}
 
 	.hub-page-search {
@@ -905,6 +1002,30 @@ $hubTabWidth = 100 / $hubTabCount;
 <script>
 	(function () {
 		function initializeHubPageSearch() {
+			var profileCards = document.querySelectorAll('.profile-card-sidebar');
+			Array.prototype.forEach.call(profileCards, function (card) {
+				if (!card.querySelector('.hub-profile-orb')) {
+					['cyan', 'violet'].forEach(function (color) {
+						var orb = document.createElement('span');
+						orb.className = 'hub-profile-orb hub-profile-orb-' + color;
+						orb.setAttribute('aria-hidden', 'true');
+						card.insertBefore(orb, card.firstChild);
+					});
+				}
+				if (!card.querySelector('.hub-profile-verified')) {
+					var verified = document.createElement('span');
+					verified.className = 'hub-profile-verified';
+					verified.setAttribute('aria-hidden', 'true');
+					var certificate = document.createElement('i');
+					certificate.className = 'fa fa-certificate';
+					var check = document.createElement('i');
+					check.className = 'fa fa-check';
+					verified.appendChild(certificate);
+					verified.appendChild(check);
+					card.appendChild(verified);
+				}
+			});
+
 			var search = document.getElementById('hub-page-search');
 			var nav = document.querySelector('.navbar.navbar-fixed-top');
 			var input = document.getElementById('hub-page-search-input');
