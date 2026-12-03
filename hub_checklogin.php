@@ -25,6 +25,7 @@
 		$_SESSION['username'] = $r['username'];
 		$_SESSION['name'] = '';
 		$_SESSION['role'] = $r['role'];
+		$_SESSION['show_welcome_modal'] = true;
 		$_SESSION['photo'] = $r['photo'];
 		$_SESSION['id_admin'] = executeScalar("select id_admin from admin where username = '".$r['username']."'");
 		$_SESSION['app_access'] = [];

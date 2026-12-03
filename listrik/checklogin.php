@@ -17,6 +17,7 @@
 	if($ketemu==1){
 		$_SESSION['username'] 	= $r['username'];
 		$_SESSION['role'] 	= $r['role'];
+		$_SESSION['show_welcome_modal'] = true;
 		include "components/welcome_animation.php";
 		echo "<script>setTimeout(function() { window.location.href = 'dashboard.php'; }, 3250);</script>";
 		exit();
@@ -32,6 +33,7 @@
 		if($ada==1){
 			$_SESSION['username'] 	= $r['checker_code'];
 			$_SESSION['role'] 	= $r['checker_role'];
+			$_SESSION['show_welcome_modal'] = true;
 			include "components/welcome_animation.php";
 			echo "<script>setTimeout(function() { window.location.href = 'dashboard.php'; }, 3250);</script>";
 			exit();

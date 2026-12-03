@@ -10,10 +10,6 @@
 	}
 
     $showWelcome = false;
-    if (isset($_SESSION['show_welcome_modal']) && $_SESSION['show_welcome_modal'] === true) {
-        $showWelcome = true;
-        unset($_SESSION['show_welcome_modal']); // supaya tidak muncul lagi selama sesi aktif
-    }
     
 
     $startDate          = date("Y-01-01");
@@ -322,10 +318,6 @@
                 </div>
             </div>
         </div>
-
-        <!-- Lottie -->
-        <script src="https://unpkg.com/lottie-web/build/player/lottie.min.js"></script>
-        <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
 
         <style>
             #welcomeModal .modal-dialog {

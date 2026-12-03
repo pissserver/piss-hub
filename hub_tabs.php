@@ -97,6 +97,19 @@ $hubTabWidth = 100 / $hubTabCount;
 		<?php endforeach; ?>
 	</div>
 </div>
+<div class="hub-page-search" id="hub-page-search" role="search" aria-label="Cari halaman" data-current-app="<?= htmlspecialchars($hubApp['label'], ENT_QUOTES, 'UTF-8') ?>">
+	<button class="hub-page-search-toggle" id="hub-page-search-toggle" type="button" aria-label="Buka pencarian halaman" aria-expanded="false" aria-controls="hub-page-search-input">
+		<i class="fa fa-search" aria-hidden="true"></i>
+	</button>
+	<div class="hub-page-search-field">
+		<i class="fa fa-search hub-page-search-icon" aria-hidden="true"></i>
+		<label class="sr-only" for="hub-page-search-input">Cari halaman yang tersedia untuk akun Anda</label>
+		<input id="hub-page-search-input" type="search" placeholder="Cari halaman..." autocomplete="off" aria-controls="hub-page-search-results" aria-expanded="false">
+		<kbd class="hub-page-search-shortcut" aria-hidden="true">Ctrl K</kbd>
+	</div>
+	<div class="hub-page-search-results" id="hub-page-search-results" role="listbox" aria-label="Hasil pencarian halaman" hidden></div>
+	<span class="sr-only" id="hub-page-search-status" aria-live="polite" aria-atomic="true"></span>
+</div>
 <style>
 	.hub-brand{display:flex;align-items:center;gap:12px;margin:14px 12px 10px;padding:11px 12px;min-height:64px;border:1px solid rgba(148,163,184,.16);border-radius:14px;background:linear-gradient(145deg,#243449,#182235 72%);color:#f8fafc;text-decoration:none;transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease;}
 	.hub-brand:hover,.hub-brand:focus{color:#fff;text-decoration:none;border-color:rgba(96,165,250,.45);box-shadow:0 8px 22px rgba(2,8,23,.24);transform:translateY(-1px);}
@@ -557,4 +570,572 @@ $hubTabWidth = 100 / $hubTabCount;
 		background: rgba(67, 56, 202, .24);
 		color: #c4b5fd !important;
 	}
+
+	.navbar.navbar-fixed-top {
+		border: 1px solid rgba(148, 163, 184, .16) !important;
+		background:
+			radial-gradient(circle at 16% 12%, rgba(56, 189, 248, .2), transparent 34%),
+			radial-gradient(circle at 86% 92%, rgba(168, 85, 247, .18), transparent 32%),
+			linear-gradient(120deg, #1d2b42, #172235 55%, #1b1b32) !important;
+		box-shadow: 0 14px 36px rgba(2, 8, 23, .26), inset 0 1px rgba(255, 255, 255, .05) !important;
+	}
+
+	.navbar.navbar-fixed-top .navbar-header.bg-primary {
+		background: transparent !important;
+	}
+
+	.navbar.navbar-fixed-top .navbar-toggle {
+		border-color: rgba(203, 213, 225, .24) !important;
+		border-radius: 10px;
+		background: rgba(255, 255, 255, .06);
+	}
+
+	.navbar.navbar-fixed-top .navbar-toggle .icon-bar {
+		background: #dbeafe !important;
+	}
+
+	.navbar .navbar-top-links .dropdown-menu {
+		border: 1px solid rgba(148, 163, 184, .2) !important;
+		background: linear-gradient(145deg, #1d2b42, #141d2e) !important;
+		color: #e2e8f0;
+	}
+
+	.navbar .navbar-top-links .dropdown-menu > li > a {
+		border-radius: 7px;
+		color: #e2e8f0 !important;
+		transition: background-color .18s ease, color .18s ease;
+	}
+
+	.navbar .navbar-top-links .dropdown-menu > li > a:hover,
+	.navbar .navbar-top-links .dropdown-menu > li > a:focus {
+		background: rgba(96, 165, 250, .16) !important;
+		color: #fff !important;
+	}
+
+	.navbar-default.sidebar,
+	.sidebar-nav.navbar-collapse {
+		background:
+			radial-gradient(circle at 12% 9%, rgba(56, 189, 248, .2), transparent 26%),
+			radial-gradient(circle at 92% 23%, rgba(168, 85, 247, .17), transparent 28%),
+			radial-gradient(circle at 18% 82%, rgba(244, 114, 182, .1), transparent 30%),
+			radial-gradient(rgba(191, 219, 254, .1) .8px, transparent 1px) 0 0 / 20px 20px,
+			linear-gradient(155deg, #1d2b42 0%, #172235 48%, #15182b 100%) !important;
+	}
+
+	.navbar-default.sidebar .profile-card-sidebar {
+		background: linear-gradient(135deg, rgba(27, 43, 64, .98), rgba(22, 25, 45, .98)) !important;
+	}
+
+	.hub-page-search {
+		display: none;
+		box-sizing: border-box;
+		z-index: 1;
+		font-family: inherit;
+	}
+
+	.hub-page-search.is-ready {
+		display: flex;
+	}
+
+	.hub-page-search-field {
+		position: relative;
+		display: flex;
+		width: 100%;
+		align-items: center;
+	}
+
+	#hub-page-search-input {
+		width: 100%;
+		height: 40px;
+		box-sizing: border-box;
+		padding: 0 62px 0 42px;
+		border: 1px solid rgba(148, 163, 184, .22);
+		border-radius: 13px;
+		outline: 0;
+		background: rgba(5, 12, 24, .45);
+		box-shadow: inset 0 1px rgba(255, 255, 255, .04);
+		color: #f8fafc;
+		font-size: 13px;
+		transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease;
+	}
+
+	#hub-page-search-input::placeholder {
+		color: #a7b3c5;
+		opacity: 1;
+	}
+
+	#hub-page-search-input:focus {
+		border-color: rgba(96, 165, 250, .72);
+		background: rgba(5, 12, 24, .72);
+		box-shadow: 0 0 0 3px rgba(59, 130, 246, .16);
+	}
+
+	.hub-page-search-icon {
+		position: absolute;
+		left: 15px;
+		z-index: 1;
+		color: #7dd3fc;
+		font-size: 13px;
+		pointer-events: none;
+	}
+
+	.hub-page-search-shortcut {
+		position: absolute;
+		right: 9px;
+		padding: 3px 6px;
+		border: 1px solid rgba(148, 163, 184, .2);
+		border-radius: 6px;
+		background: rgba(148, 163, 184, .09);
+		color: #aebbd0;
+		font-family: inherit;
+		font-size: 9px;
+		line-height: 1.2;
+		pointer-events: none;
+	}
+
+	.hub-page-search-results {
+		position: absolute;
+		top: calc(100% + 9px);
+		right: 0;
+		left: 0;
+		max-height: min(62vh, 420px);
+		overflow-y: auto;
+		padding: 6px;
+		border: 1px solid rgba(148, 163, 184, .2);
+		border-radius: 14px;
+		background: linear-gradient(145deg, #1d2b42, #141d2e);
+		box-shadow: 0 18px 42px rgba(2, 8, 23, .42);
+	}
+
+	.hub-page-search-results[hidden] {
+		display: none !important;
+	}
+
+	.hub-page-search-result {
+		display: flex;
+		min-height: 46px;
+		align-items: center;
+		gap: 10px;
+		padding: 7px 9px;
+		border: 1px solid transparent;
+		border-radius: 10px;
+		color: #e2e8f0 !important;
+		text-decoration: none !important;
+		transition: background-color .16s ease, border-color .16s ease, transform .16s ease;
+	}
+
+	.hub-page-search-result:hover,
+	.hub-page-search-result:focus {
+		border-color: rgba(125, 211, 252, .18);
+		outline: none;
+		background: rgba(59, 130, 246, .14);
+		color: #fff !important;
+		transform: translateX(2px);
+	}
+
+	.hub-page-search-result:focus-visible {
+		outline: 2px solid #7dd3fc;
+		outline-offset: 1px;
+	}
+
+	.hub-page-search-result-icon {
+		display: flex;
+		flex: 0 0 30px;
+		width: 30px;
+		height: 30px;
+		align-items: center;
+		justify-content: center;
+		border: 1px solid rgba(125, 211, 252, .17);
+		border-radius: 9px;
+		background: linear-gradient(145deg, rgba(56, 189, 248, .19), rgba(99, 102, 241, .14));
+		color: #7dd3fc;
+		font-size: 12px;
+	}
+
+	.hub-page-search-result-copy {
+		display: flex;
+		min-width: 0;
+		flex: 1 1 auto;
+		flex-direction: column;
+		gap: 2px;
+	}
+
+	.hub-page-search-result-label {
+		overflow: hidden;
+		color: #f1f5f9;
+		font-size: 12px;
+		font-weight: 600;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.hub-page-search-result-context {
+		color: #94a3b8;
+		font-size: 10px;
+		line-height: 1.2;
+	}
+
+	.hub-page-search-result-arrow {
+		color: #7c8da6;
+		font-size: 11px;
+	}
+
+	.hub-page-search-empty {
+		padding: 14px 12px;
+		color: #cbd5e1;
+		font-size: 12px;
+		text-align: center;
+	}
+
+	.hub-page-search-toggle {
+		display: none;
+		width: 42px;
+		height: 42px;
+		align-items: center;
+		justify-content: center;
+		border: 1px solid rgba(148, 163, 184, .22);
+		border-radius: 12px;
+		background: rgba(255, 255, 255, .07);
+		color: #bae6fd;
+		font-size: 14px;
+		transition: background-color .18s ease, border-color .18s ease;
+	}
+
+	.hub-page-search-toggle:hover,
+	.hub-page-search-toggle:focus {
+		border-color: rgba(125, 211, 252, .55);
+		outline: 2px solid rgba(125, 211, 252, .35);
+		outline-offset: 2px;
+		background: rgba(255, 255, 255, .13);
+		color: #fff;
+	}
+
+	@media (min-width: 1025px) {
+		.navbar .hub-page-search {
+			position: absolute;
+			top: 7px;
+			left: 68px;
+			width: min(380px, calc(100% - 500px));
+		}
+	}
+
+	@media (max-width: 1024px) {
+		.navbar.navbar-fixed-top {
+			display: flex;
+			min-height: 50px;
+			align-items: center;
+			flex-wrap: nowrap;
+			border-right: 0 !important;
+			border-left: 0 !important;
+			border-radius: 0 0 15px 15px;
+		}
+
+		.navbar.navbar-fixed-top .navbar-header {
+			display: flex;
+			width: auto !important;
+			flex: 0 0 auto !important;
+			align-items: center;
+		}
+
+		.navbar .navbar-top-links {
+			position: relative;
+			display: flex;
+			width: auto;
+			flex: 0 0 auto;
+			align-items: center;
+			float: none !important;
+			margin: 0;
+			padding: 0 6px;
+		}
+
+		.navbar .navbar-top-links > li {
+			display: flex;
+			float: none !important;
+			align-items: center;
+		}
+
+		.navbar .navbar-top-links .dropdown-toggle b {
+			display: none;
+		}
+
+		.navbar .hub-page-search {
+			position: relative;
+			min-width: 0;
+			max-width: 280px;
+			flex: 1 1 200px;
+			margin: 0 6px;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.navbar .hub-page-search {
+			width: 42px;
+			max-width: 42px;
+			flex: 0 0 42px;
+			margin: 0 4px;
+		}
+
+		.hub-page-search-toggle {
+			display: flex;
+		}
+
+		.hub-page-search-field {
+			display: none;
+		}
+
+		.hub-page-search.is-expanded {
+			position: fixed;
+			top: 58px;
+			right: 12px;
+			left: 12px;
+			width: auto;
+			max-width: none;
+			margin: 0;
+		}
+
+		.hub-page-search.is-expanded .hub-page-search-toggle {
+			display: none;
+		}
+
+		.hub-page-search.is-expanded .hub-page-search-field {
+			display: flex;
+		}
+	}
 </style>
+<script>
+	(function () {
+		function initializeHubPageSearch() {
+			var search = document.getElementById('hub-page-search');
+			var nav = document.querySelector('.navbar.navbar-fixed-top');
+			var input = document.getElementById('hub-page-search-input');
+			var toggle = document.getElementById('hub-page-search-toggle');
+			var results = document.getElementById('hub-page-search-results');
+			var status = document.getElementById('hub-page-search-status');
+			var appLabel = search && search.getAttribute('data-current-app');
+
+			if (!search || !nav || !input || !toggle || !results || !status) {
+				return;
+			}
+
+			var topLinks = nav.querySelector('.navbar-top-links');
+			nav.insertBefore(search, topLinks || null);
+			search.classList.add('is-ready');
+
+			var pages = [];
+			var seen = Object.create(null);
+			var sourceLinks = document.querySelectorAll('#side-menu a[href], #hub-tabs a[href]');
+
+			Array.prototype.forEach.call(sourceLinks, function (link) {
+				var rawHref = link.getAttribute('href');
+				if (!rawHref || rawHref.trim() === '#' || /^\s*(javascript|mailto|tel):/i.test(rawHref)) {
+					return;
+				}
+
+				var url;
+				try {
+					url = new URL(rawHref, window.location.href);
+				} catch (error) {
+					return;
+				}
+
+				if ((url.protocol !== 'http:' && url.protocol !== 'https:') || url.origin !== window.location.origin) {
+					return;
+				}
+
+				var labelNode = link.cloneNode(true);
+				Array.prototype.forEach.call(labelNode.querySelectorAll('i, .arrow, .notification, .notification-revision, .notification-revision-hidden'), function (node) {
+					node.remove();
+				});
+				var label = (link.getAttribute('aria-label') || labelNode.textContent).replace(/\s+/g, ' ').trim();
+				var key = url.pathname + url.search;
+
+				if (!label || seen[key]) {
+					return;
+				}
+				seen[key] = true;
+
+				var iconNode = link.querySelector('i');
+				var iconClass = 'fa-file-text-o';
+				if (iconNode) {
+					Array.prototype.forEach.call(iconNode.classList, function (className) {
+						if (/^fa-[a-z0-9-]+$/.test(className) && className !== 'fa-fw') {
+							iconClass = className;
+						}
+					});
+				}
+
+				pages.push({
+					label: label,
+					href: url.href,
+					icon: iconClass,
+					context: link.closest('#hub-tabs') ? 'Aplikasi yang tersedia' : appLabel
+				});
+			});
+
+			function normalize(value) {
+				return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+			}
+
+			function closeResults(collapseSearch) {
+				results.hidden = true;
+				input.setAttribute('aria-expanded', 'false');
+				if (collapseSearch && window.matchMedia('(max-width: 640px)').matches) {
+					search.classList.remove('is-expanded');
+					toggle.setAttribute('aria-expanded', 'false');
+				}
+			}
+
+			function showEmptyState(message) {
+				var empty = document.createElement('div');
+				empty.className = 'hub-page-search-empty';
+				empty.textContent = message;
+				results.appendChild(empty);
+			}
+
+			function renderResults() {
+				var query = normalize(input.value.trim());
+				results.textContent = '';
+
+				if (!query) {
+					closeResults(false);
+					status.textContent = '';
+					return;
+				}
+
+				var terms = query.split(/\s+/);
+				var matches = pages.filter(function (page) {
+					var searchable = normalize(page.label + ' ' + page.context);
+					return terms.every(function (term) {
+						return searchable.indexOf(term) !== -1;
+					});
+				});
+
+				if (!matches.length) {
+					showEmptyState('Tidak ada halaman yang cocok dengan pencarian Anda.');
+					status.textContent = 'Tidak ada halaman yang cocok.';
+				} else {
+					matches.slice(0, 8).forEach(function (page) {
+						var result = document.createElement('a');
+						result.className = 'hub-page-search-result';
+						result.href = page.href;
+						result.setAttribute('role', 'option');
+						result.setAttribute('tabindex', '0');
+						result.setAttribute('aria-label', page.label + ', ' + page.context);
+
+						var iconBox = document.createElement('span');
+						iconBox.className = 'hub-page-search-result-icon';
+						var icon = document.createElement('i');
+						icon.className = 'fa ' + page.icon;
+						icon.setAttribute('aria-hidden', 'true');
+						iconBox.appendChild(icon);
+
+						var copy = document.createElement('span');
+						copy.className = 'hub-page-search-result-copy';
+						var label = document.createElement('span');
+						label.className = 'hub-page-search-result-label';
+						label.textContent = page.label;
+						var context = document.createElement('span');
+						context.className = 'hub-page-search-result-context';
+						context.textContent = page.context;
+						copy.appendChild(label);
+						copy.appendChild(context);
+
+						var arrow = document.createElement('i');
+						arrow.className = 'fa fa-angle-right hub-page-search-result-arrow';
+						arrow.setAttribute('aria-hidden', 'true');
+
+						result.appendChild(iconBox);
+						result.appendChild(copy);
+						result.appendChild(arrow);
+						results.appendChild(result);
+					});
+					status.textContent = matches.length + ' halaman ditemukan.';
+				}
+
+				results.hidden = false;
+				input.setAttribute('aria-expanded', 'true');
+			}
+
+			input.addEventListener('input', renderResults);
+			input.addEventListener('focus', function () {
+				if (input.value.trim()) {
+					renderResults();
+				}
+			});
+			input.addEventListener('keydown', function (event) {
+				if (event.key === 'ArrowDown') {
+					var firstResult = results.querySelector('.hub-page-search-result');
+					if (firstResult) {
+						event.preventDefault();
+						firstResult.focus();
+					}
+				} else if (event.key === 'Escape') {
+					closeResults(true);
+					input.blur();
+				}
+			});
+
+			results.addEventListener('keydown', function (event) {
+				if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && event.key !== 'Escape') {
+					return;
+				}
+
+				var resultLinks = results.querySelectorAll('.hub-page-search-result');
+				var currentIndex = Array.prototype.indexOf.call(resultLinks, document.activeElement);
+				event.preventDefault();
+
+				if (event.key === 'Escape') {
+					input.focus();
+					closeResults(false);
+				} else if (event.key === 'ArrowDown' && currentIndex < resultLinks.length - 1) {
+					resultLinks[currentIndex + 1].focus();
+				} else if (event.key === 'ArrowUp' && currentIndex > 0) {
+					resultLinks[currentIndex - 1].focus();
+				} else if (event.key === 'ArrowUp') {
+					input.focus();
+				}
+			});
+
+			results.addEventListener('click', function () {
+				if (document.body.classList.contains('sidebar-open')) {
+					document.body.classList.remove('sidebar-open');
+				}
+			});
+
+			toggle.addEventListener('click', function () {
+				var expanded = search.classList.toggle('is-expanded');
+				toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+				if (expanded) {
+					input.focus();
+				} else {
+					closeResults(false);
+				}
+			});
+
+			document.addEventListener('click', function (event) {
+				if (!search.contains(event.target)) {
+					closeResults(true);
+				}
+			});
+
+			document.addEventListener('keydown', function (event) {
+				if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+					event.preventDefault();
+					if (window.matchMedia('(max-width: 640px)').matches) {
+						search.classList.add('is-expanded');
+						toggle.setAttribute('aria-expanded', 'true');
+					}
+					input.focus();
+				}
+			});
+
+		}
+
+		if (document.readyState === 'loading') {
+			document.addEventListener('DOMContentLoaded', initializeHubPageSearch);
+		} else {
+			initializeHubPageSearch();
+		}
+	})();
+</script>
+<?php include __DIR__ . '/hub_welcome_modal.php'; ?>
