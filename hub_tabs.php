@@ -150,4 +150,49 @@ $hubTabWidth = 100 / $hubTabCount;
 		body.sidebar-collapse .navbar-default.sidebar{width:76px!important;}
 		body.sidebar-collapse #page-wrapper{margin-left:104px!important;}
 	}
+
+	.sidebar-nav .nav li > a {
+		font-size: 13px !important;
+	}
+
+	.sidebar-nav .nav li > a > span:not(.arrow) {
+		flex: 1 1 auto !important;
+		min-width: 0;
+		text-align: left;
+	}
+
+	.sidebar-nav .nav li > a > .arrow {
+		display: inline-flex !important;
+		flex: 0 0 16px !important;
+		align-items: center;
+		justify-content: flex-end;
+		width: 16px;
+		min-width: 16px;
+		margin-left: auto !important;
+		text-align: right;
+		float: none;
+	}
+
+	body.sidebar-collapse .sidebar-nav #side-menu > li > a {
+		display: flex !important;
+		width: 100% !important;
+		box-sizing: border-box !important;
+		justify-content: center !important;
+		gap: 0 !important;
+		margin: 4px 0 !important;
+		padding: 7px 0 !important;
+		text-align: center !important;
+	}
+
+	body.sidebar-collapse .sidebar-nav #side-menu > li > a > i:not(.arrow) {
+		flex: 0 0 34px !important;
+		width: 34px !important;
+		min-width: 34px !important;
+		height: 34px !important;
+		margin: 0 !important;
+	}
+
+	body.sidebar-collapse .sidebar-nav #side-menu > li > a > .arrow {
+		display: none !important;
+	}
 </style>
