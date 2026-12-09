@@ -2,16 +2,19 @@
 	include "connection.php";
 	
 	function getDay(){
-		$query 	= "select 	date_format(w.date_check,'%d-%m-%Y') as day_check, 
-							date_format(w.date_check,'%Y-%m-%d') as day_check_sort 
-					from 	weighing w, merchant m 
+		$query 	= "select 	date_format(h.created_at,'%d-%m-%Y') as day_execution,
+							date_format(h.created_at,'%Y-%m-%d') as day_execution_sort
+					from 	weighing w
+							join merchant m on w.merchant_id = m.merchant_id
+							join unpaid_invoice_details d on d.weighing_id = w.weighing_id
+							join unpaid_invoices h on h.id = d.unpaid_invoice_id
 					where 	w.merchant_id = m.merchant_id 
 							AND m.merchant_status = 'Aktif' 
 							and (w.date_pay > CURDATE() || w.date_pay is NULL) and
 							w.weighing_sts != 'Batal' and
-							(w.weighing_sts2 != 'Dipecah' || w.weighing_sts2 != 'Digabung') and
+							COALESCE(w.weighing_sts2, '') NOT IN ('Dipecah', 'Digabung') and
 							w.weighing_sts6 = 'Ditangguhkan'
-					group by day_check order by day_check_sort desc limit 7";
+					group by day_execution order by day_execution_sort desc limit 7";
 		$data=mysql_query($query);
 		$string="'";
 		$counter=0;
@@ -19,23 +22,26 @@
 			if($counter!=0){
 				$string="','".$string;
 			}
-			$string=$row['day_check'].$string;
+			$string=$row['day_execution'].$string;
 			$counter++;
 		}
 		return "'".$string;
 	}
 	function getTotal(){
 		$query 	= "select 	sum(w.cost_tonase) as total,
-							date_format(w.date_check,'%d-%m-%Y') as day_check,
-							date_format(w.date_check,'%Y-%m-%d') as day_check_sort
-					from 	weighing w, merchant m 
+							date_format(h.created_at,'%d-%m-%Y') as day_execution,
+							date_format(h.created_at,'%Y-%m-%d') as day_execution_sort
+					from 	weighing w
+							join merchant m on w.merchant_id = m.merchant_id
+							join unpaid_invoice_details d on d.weighing_id = w.weighing_id
+							join unpaid_invoices h on h.id = d.unpaid_invoice_id
 					where 	w.merchant_id = m.merchant_id 
 							AND m.merchant_status = 'Aktif' 
 							and (w.date_pay > CURDATE() || w.date_pay is NULL) and
 							w.weighing_sts != 'Batal' and
-							(w.weighing_sts2 != 'Dipecah' || w.weighing_sts2 != 'Digabung') and
+							COALESCE(w.weighing_sts2, '') NOT IN ('Dipecah', 'Digabung') and
 							w.weighing_sts6 = 'Ditangguhkan'
-					group by day_check order by day_check_sort desc limit 7";
+					group by day_execution order by day_execution_sort desc limit 7";
 		$data=mysql_query($query);
 		$string="";
 		$counter=0;

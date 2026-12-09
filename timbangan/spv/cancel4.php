@@ -42,7 +42,7 @@
 		$_SESSION['unpaid_invoice_csrf'] = sha1(uniqid(mt_rand(), true) . session_id());
 	}
 	$unpaidInvoiceHistoryQuery = mysql_query("
-		SELECT h.id, h.code, COUNT(d.id) AS detail_count
+		SELECT h.id, h.code, h.created_at, COUNT(d.id) AS detail_count
 		FROM unpaid_invoices h
 		LEFT JOIN unpaid_invoice_details d ON d.unpaid_invoice_id = h.id
 		GROUP BY h.id, h.code
@@ -487,6 +487,12 @@
 			font-weight: 700;
 			text-overflow: ellipsis;
 			white-space: nowrap;
+		}
+
+		.unpaid-invoice-history-execution {
+			margin-top: 4px;
+			color: #708294;
+			font-size: 11px;
 		}
 
 		.unpaid-invoice-history-count {
@@ -1145,6 +1151,7 @@
 									<div class="unpaid-invoice-history-item-copy">
 										<div class="unpaid-invoice-history-item-label">FORM TERSIMPAN</div>
 										<div class="unpaid-invoice-history-code"><?= htmlspecialchars($history['code'], ENT_QUOTES, 'UTF-8'); ?></div>
+										<div class="unpaid-invoice-history-execution">Tanggal eksekusi: <?= !empty($history['created_at']) && strtotime($history['created_at']) !== false ? date('d M Y', strtotime($history['created_at'])) : 'Tidak tersedia'; ?></div>
 										<div class="unpaid-invoice-history-count"><i class="fa fa-list-ul" aria-hidden="true"></i><?= (int)$history['detail_count']; ?> tagihan</div>
 									</div>
 									<a class="btn btn-primary" target="_blank" rel="noopener" href="cancel4_unpaid_pdf.php?invoice_id=<?= (int)$history['id']; ?>">
