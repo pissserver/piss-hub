@@ -204,6 +204,8 @@ $html = '
     .summary-table { width: 42%; margin: 10px 0 0 auto; font-size: 8pt; }
     .summary-table td { padding: 5px 8px; }
     .summary-total td { background-color: #eaf0f6; color: #203650; font-weight: bold; }
+    .signature-table { margin-top: 12px; border: 0; font-size: 9pt; page-break-inside: avoid; }
+    .signature-table td { width: 50%; padding: 0; border: 0; text-align: center; vertical-align: top; }
 </style>
 <h1>Form Tagihan Tidak Terbayar</h1>
 <div class="form-code">' . unpaidPdfEscape($invoice['code']) . '</div>
@@ -299,18 +301,14 @@ $html .= '
         </tr>
     </tbody>
 </table>
-<div style="position: relative; width: 100%; height: 18mm; margin-top: 55px; page-break-inside: avoid;">
-    <div style="position: absolute; top: 0; left: 10%; width: 35%; text-align: center;">
-        Mengajukan,
-        <br><br><br>
-        ( ................................ )
-    </div>
-    <div style="position: absolute; top: 0; left: 55%; width: 35%; text-align: center;">
-        Menyetujui,
-        <br><br><br>
-        ( ................................ )
-    </div>
-</div>';
+<table class="signature-table" border="0" cellpadding="0" cellspacing="0">
+    <tbody>
+        <tr nobr="true">
+            <td border="0" style="border: 0;">Mengajukan,<br><br><br>( ................................ )</td>
+            <td border="0" style="border: 0;">Menyetujui,<br><br><br>( ................................ )</td>
+        </tr>
+    </tbody>
+</table>';
 
 require_once dirname(__FILE__) . '/htmltopdf/html2pdf.class.php';
 try {
