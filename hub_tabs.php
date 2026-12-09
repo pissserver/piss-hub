@@ -104,7 +104,7 @@ $hubTabWidth = 100 / $hubTabCount;
 	<div class="hub-page-search-field">
 		<i class="fa fa-search hub-page-search-icon" aria-hidden="true"></i>
 		<label class="sr-only" for="hub-page-search-input">Cari halaman yang tersedia untuk akun Anda</label>
-		<input id="hub-page-search-input" type="search" placeholder="Cari halaman..." autocomplete="off" aria-controls="hub-page-search-results" aria-expanded="false">
+		<input id="hub-page-search-input" name="hub-page-search-query" type="search" placeholder="Cari halaman..." autocomplete="off" readonly aria-controls="hub-page-search-results" aria-expanded="false">
 		<kbd class="hub-page-search-shortcut" aria-hidden="true">Ctrl K</kbd>
 	</div>
 	<div class="hub-page-search-results" id="hub-page-search-results" role="listbox" aria-label="Hasil pencarian halaman" hidden></div>
@@ -1038,6 +1038,9 @@ $hubTabWidth = 100 / $hubTabCount;
 				return;
 			}
 
+			input.value = '';
+			var searchInputEnabled = false;
+
 			var topLinks = nav.querySelector('.navbar-top-links');
 			nav.insertBefore(search, topLinks || null);
 			search.classList.add('is-ready');
@@ -1179,6 +1182,11 @@ $hubTabWidth = 100 / $hubTabCount;
 
 			input.addEventListener('input', renderResults);
 			input.addEventListener('focus', function () {
+				if (!searchInputEnabled) {
+					input.value = '';
+					input.removeAttribute('readonly');
+					searchInputEnabled = true;
+				}
 				if (input.value.trim()) {
 					renderResults();
 				}
