@@ -99,7 +99,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     mysql_free_result($eligibleQuery);
 
     $temporaryCode = 'TMP-' . substr(sha1(uniqid(mt_rand(), true)), 0, 15);
-    if (!mysql_query("INSERT INTO unpaid_invoices (code) VALUES ('" . mysql_real_escape_string($temporaryCode) . "')")) {
+    if (!mysql_query("INSERT INTO unpaid_invoices (code, created_at) VALUES ('" . mysql_real_escape_string($temporaryCode) . "', NOW())")) {
         $databaseError = mysql_error();
         mysql_query('ROLLBACK');
         unpaidPdfError(500, 'Form tidak dapat disimpan. Silakan coba kembali.', $databaseError);
@@ -150,7 +150,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     unpaidPdfError(400, 'Permintaan form tidak valid.', '');
 }
 
-$invoiceQuery = mysql_query("SELECT id, code FROM unpaid_invoices WHERE id = $invoiceId LIMIT 1");
+$invoiceQuery = mysql_query("SELECT id, code, created_at FROM unpaid_invoices WHERE id = $invoiceId LIMIT 1");
 if (!$invoiceQuery) {
     unpaidPdfError(500, 'Data form tidak dapat dibaca.', mysql_error());
 }
@@ -158,6 +158,11 @@ if (mysql_num_rows($invoiceQuery) != 1) {
     unpaidPdfError(404, 'Form tidak ditemukan.', '');
 }
 $invoice = mysql_fetch_array($invoiceQuery);
+$executionTimestamp = strtotime($invoice['created_at']);
+if ($executionTimestamp === false) {
+    unpaidPdfError(500, 'Tanggal eksekusi form tidak valid.', 'Invalid created_at for invoice ID ' . $invoiceId);
+}
+$executionDate = date('d M Y', $executionTimestamp);
 
 $detailsQuery = mysql_query("
     SELECT d.weighing_id, d.reason, w.nopol, w.merchant_id, w.goods_id,
@@ -188,6 +193,7 @@ $html = '
     body { font-family: helvetica; color: #233247; }
     h1 { margin: 15px 0 4px; color: #173b67; font-size: 18pt; text-align: center; text-transform: uppercase; }
     .form-code { margin: 0 0 6px; color: #176d73; font-size: 11pt; font-weight: bold; text-align: center; }
+    .execution-date { margin: 0 0 6px; color: #52657d; font-size: 9pt; text-align: center; }
     .report-meta { margin-bottom: 14px; color: #52657d; font-size: 9pt; text-align: center; }
     table { width: 100%; border-collapse: collapse; font-size: 7pt; }
     th { padding: 5px 2px; border: 1px solid #bdc9d6; background-color: #eaf0f6; color: #203650; font-weight: bold; text-align: center; }
@@ -198,9 +204,12 @@ $html = '
     .summary-table { width: 42%; margin: 10px 0 0 auto; font-size: 8pt; }
     .summary-table td { padding: 5px 8px; }
     .summary-total td { background-color: #eaf0f6; color: #203650; font-weight: bold; }
+    .signature-table { margin-top: 12px; border: 0; font-size: 9pt; page-break-inside: avoid; }
+    .signature-table td { width: 50%; padding: 0; border: 0; text-align: center; vertical-align: top; }
 </style>
 <h1>Form Tagihan Tidak Terbayar</h1>
 <div class="form-code">' . unpaidPdfEscape($invoice['code']) . '</div>
+<div class="execution-date">Tanggal eksekusi: ' . unpaidPdfEscape($executionDate) . '</div>
 <div class="report-meta">Tanggal cetak: ' . date('d M Y', strtotime($dateNow)) . ' &nbsp;|&nbsp; Jumlah tagihan: ' . mysql_num_rows($detailsQuery) . '</div>
 <table width="100%" style="width: 100%; border-collapse: collapse; margin-right: 0px; font-size: 7pt; margin-top: 20px;">
     <thead>
@@ -292,18 +301,14 @@ $html .= '
         </tr>
     </tbody>
 </table>
-<div style="position: relative; width: 100%; height: 18mm; margin-top: 55px; page-break-inside: avoid;">
-    <div style="position: absolute; top: 0; left: 10%; width: 35%; text-align: center;">
-        Mengajukan,
-        <br><br><br>
-        ( ................................ )
-    </div>
-    <div style="position: absolute; top: 0; left: 55%; width: 35%; text-align: center;">
-        Menyetujui,
-        <br><br><br>
-        ( ................................ )
-    </div>
-</div>';
+<table class="signature-table" border="0" cellpadding="0" cellspacing="0">
+    <tbody>
+        <tr nobr="true">
+            <td border="0" style="border: 0;">Mengajukan,<br><br><br>( ................................ )</td>
+            <td border="0" style="border: 0;">Menyetujui,<br><br><br>( ................................ )</td>
+        </tr>
+    </tbody>
+</table>';
 
 require_once dirname(__FILE__) . '/htmltopdf/html2pdf.class.php';
 try {

@@ -3,11 +3,10 @@
 	
 	function getDay(){
 		$query 	= "select sum(netto) as total, 
-		date_format(date_out,'%d-%m-%Y') as day_out, 
-		date_format(date_out,'%Y-%m-%d') as day_out_sort 
+		date_format(date_check,'%d-%m-%Y') as day_out, 
+		date_format(date_check,'%Y-%m-%d') as day_out_sort 
 		from weighing
-		where (weighing_sts = 'Keluar' || weighing_sts = 'Lunas') and
-		date_out is not null
+		where weighing_sts != 'Batal' and date_check is not null
 		group by day_out order by day_out_sort desc limit 7";
 		$data=mysql_query($query);
 		$string="'";
@@ -22,10 +21,9 @@
 		return "'".$string;
 	}
 	function getTotal(){
-		$query 	= "select sum(netto) as total, DATE(date_out) as date
+		$query 	= "select sum(netto) as total, DATE(date_check) as date
 					from weighing where  
-					(weighing_sts = 'Keluar' || weighing_sts = 'Lunas') and
-					date_out is not null
+					weighing_sts != 'Batal' and date_check is not null
 					group by date desc limit 7";
 		$data=mysql_query($query);
 		$string="";

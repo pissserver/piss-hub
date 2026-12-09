@@ -264,14 +264,21 @@
                         <div class="panel-body">
 							<form class="form-horizontal" id="reportRevenue2" name="reportRevenue2" method="POST" target="_blank">
 								<div class="row">
-									<div class="col-md-6">
+									<div class="col-md-4">
 										<div class="form-group" style="padding:10px 15px; margin-top:-10px;">
-											<label>Tanggal Akhir</label>
+											<label>Tanggal Awal Eksekusi</label>
+											<input name="date1" max="<?php echo $date_now;?>" type="date" class="form-control" placeholder="DD/MM/YYYY" required
+											data-fv-notempty-message="Tanggal Belum Diisi"/>
+										</div>
+									</div>
+									<div class="col-md-4">
+										<div class="form-group" style="padding:10px 15px; margin-top:-10px;">
+											<label>Tanggal Akhir Eksekusi</label>
 											<input name="date2" max="<?php echo $date_now;?>" type="date" class="form-control" placeholder="DD/MM/YYYY" required
 											data-fv-notempty-message="Tanggal Belum Diisi"/>
 										</div>
 									</div>
-									<div class="col-md-6">
+									<div class="col-md-4">
 										<div class="form-group" style="padding:10px 15px; margin-top:-10px;">
 											<label>Jenis Komoditi</label>
 											<select class="form-control" name="commodity" id="commodity" required>

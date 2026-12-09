@@ -871,3 +871,9 @@ input.input100 {
     transform: translateY(-600px) translateX(-50px);
   }
 }
+
+html,
+body,
+body :not(.fa):not(.glyphicon):not(.lnr):not([class*="fa-"]):not([class*="icon-"]) {
+  font-family: "Geist", sans-serif !important;
+}
