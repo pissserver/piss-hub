@@ -48,8 +48,8 @@
 			from weighing w, merchant m, goods g
 			where w.merchant_id = m.merchant_id and
 			w.goods_id = g.goods_id and
-			(weighing_sts = 'Keluar' || weighing_sts = 'Lunas') and
-			date_format(date_out, '%d-%m-%Y') = '".$value."'
+			weighing_sts != 'Batal' and
+			date_format(date_check, '%d-%m-%Y') = '".$value."'
 			group by w.weighing_id order by w.netto desc");
 			while($r=mysql_fetch_array($cari)){
 		?>
