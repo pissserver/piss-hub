@@ -1107,7 +1107,6 @@
 
 								<li class="<?= isParentActive(['report_transaction.php', 'report_outstanding.php', 'report_cancel.php']); ?>"><a href="#"><i class="fa fa-balance-scale fa-fw"></i> Transaksi Timbang <span class="fa arrow"></span></a>
 									<ul class="nav nav-third-level">
-										<li><a class="<?= isActive(['report_transaction.php']); ?>" href="report_transaction.php"><i class="fa fa-adjust fa-fw"></i> Timbang Harian</a></li>
 										<li>
 											<a class="<?= isActive(['report_outstanding.php']); ?>" href="report_outstanding.php" style="display:flex; align-items:center;">
 												<i class="fa fa-clock-o fa-fw"></i>
