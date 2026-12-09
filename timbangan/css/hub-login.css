@@ -1218,3 +1218,8 @@ body.hub-login-page {
     transition-duration: .01ms !important;
   }
 }
+
+body.hub-login-page,
+body.hub-login-page :not(.fa):not(.glyphicon):not(.lnr):not([class*="fa-"]):not([class*="icon-"]) {
+  font-family: "Geist", sans-serif !important;
+}

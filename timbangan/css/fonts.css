@@ -1,4 +1,8 @@
 html,
 body {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Geist', sans-serif !important;
+}
+
+body :not(.fa):not(.glyphicon):not(.lnr):not([class*="fa-"]):not([class*="icon-"]) {
+    font-family: 'Geist', sans-serif !important;
 }
