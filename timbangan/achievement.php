@@ -222,7 +222,7 @@
 												<?php echo $no . ". " . $data['checker_name']; ?>
 												<div class="img-profile photo-viewer" id="photoContainerProfile">
 													<img id="previewPhoto"
-													src="<?php echo $data['photo'] ? '../../uploads/' . $data['photo'] : '../../uploads/profile-default.png'; ?>"
+													src="<?php echo $data['photo'] ? '../uploads/' . $data['photo'] : '../uploads/profile-default.png'; ?>"
 													style="width:120px; height:120px; border-radius:50%;">
 												</div>
 											</div>
@@ -313,7 +313,7 @@
 												<?php echo $no . ". " . $data['checker_name']; ?>
 												<div class="img-profile photo-viewer" id="photoContainerProfile2">
 													<img id="previewPhoto2"
-													src="<?php echo $data['photo'] ? '../../uploads/' . $data['photo'] : '../../uploads/profile-default.png'; ?>"
+													src="<?php echo $data['photo'] ? '../uploads/' . $data['photo'] : '../uploads/profile-default.png'; ?>"
 													style="width:120px; height:120px; border-radius:50%;">
 												</div>
 											</div>
