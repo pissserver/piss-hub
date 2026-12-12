@@ -359,7 +359,7 @@
 								
 								
 									<img id="previewPhoto"
-									src="<?php echo $photoUrlChecker ? '../../uploads/' . $photoUrlChecker : '../../uploads/profile-default.png'; ?>"
+									src="<?php echo $photoUrlChecker ? '../uploads/' . $photoUrlChecker : '../uploads/profile-default.png'; ?>"
 									style="width:120px; height:120px; border-radius:50%;">
 								</div>
 								
